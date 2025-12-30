@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>עוזר רוקח AI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 800px;
+            height: 90vh;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            justify-content: flex-start;
+        }
+
+        .message.assistant {
+            justify-content: flex-end;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            word-wrap: break-word;
+        }
+
+        .message.user .message-content {
+            background: #667eea;
+            color: white;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message.assistant .message-content {
+            background: white;
+            color: #333;
+            border-bottom-right-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .tool-call {
+            background: #fff3cd;
+            color: #856404;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin: 5px 0;
+            border-right: 3px solid #ffc107;
+        }
+
+        .input-container {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            gap: 10px;
+        }
+
+        #userInput {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        #userInput:focus {
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #667eea;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        .clear-btn {
+            background: #dc3545;
+            padding: 8px 16px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 עוזר רוקח AI</h1>
+            <p>שאל אותי על תרופות, מרשמים ומלאי</p>
+        </div>
+
+        <div class="chat-container" id="chatContainer">
+            <div class="message assistant">
+                <div class="message-content">
+                    שלום! אני עוזר הרוקח שלך. איך אוכל לעזור לך היום?
+                </div>
+            </div>
+        </div>
+
+        <div class="input-container">
+            <button class="clear-btn" onclick="clearChat()">נקה שיחה</button>
+            <input
+                type="text"
+                id="userInput"
+                placeholder="הקלד את שאלתך כאן..."
+                onkeypress="if(event.key === 'Enter') sendMessage()"
+            >
+            <button onclick="sendMessage()" id="sendBtn">שלח</button>
+        </div>
+    </div>
+
+    <script>
+        const chatContainer = document.getElementById('chatContainer');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+
+        function addMessage(content, isUser = false, isToolCall = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'assistant'}`;
+
+            const contentDiv = document.createElement('div');
+            contentDiv.className = isToolCall ? 'tool-call' : 'message-content';
+            contentDiv.textContent = content;
+
+            messageDiv.appendChild(contentDiv);
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const message = userInput.value.trim();
+            if (!message) return;
+
+            // הוספת הודעת המשתמש
+            addMessage(message, true);
+            userInput.value = '';
+            sendBtn.disabled = true;
+
+            // יצירת div להודעת הסוכן
+            const assistantDiv = document.createElement('div');
+            assistantDiv.className = 'message assistant';
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            assistantDiv.appendChild(contentDiv);
+            chatContainer.appendChild(assistantDiv);
+
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = '';
+
+                // פונקציה לעיבוד שורה
+                function processLine(line) {
+                    if (line.startsWith('data: ')) {
+                        const data = line.slice(6);
+                        if (data === '[DONE]') return;
+
+                        try {
+                            const json = JSON.parse(data);
+                            const content = json.content;
+
+                            // בדיקה אם זו הודעת כלי
+                            if (content.includes('[משתמש בכלים]') || content.includes('[כלי ')) {
+                                const toolDiv = document.createElement('div');
+                                toolDiv.className = 'tool-call';
+                                toolDiv.textContent = content.replace(/[\[\]]/g, '');
+                                chatContainer.insertBefore(toolDiv, assistantDiv);
+                            } else if (content.trim()) {
+                                contentDiv.textContent += content;
+                            }
+
+                            chatContainer.scrollTop = chatContainer.scrollHeight;
+                        } catch (e) {
+                            // שגיאת parsing - מתעלמים
+                        }
+                    }
+                }
+
+                // קריאה chunk אחר chunk
+                while (true) {
+                    const { value, done } = await reader.read();
+                    if (done) break;
+
+                    // מוסיפים ל-buffer
+                    buffer += decoder.decode(value, { stream: true });
+
+                    // מעבדים שורות שלמות
+                    let newlineIndex;
+                    while ((newlineIndex = buffer.indexOf('\n')) !== -1) {
+                        const line = buffer.slice(0, newlineIndex);
+                        buffer = buffer.slice(newlineIndex + 1);
+
+                        processLine(line);  // ← מעבד מיד!
+
+                        // נותן לדפדפן זמן לרנדר
+                        await new Promise(resolve => setTimeout(resolve, 0));
+                    }
+                }
+
+                // מעבד שורה אחרונה אם נשארה
+                if (buffer.trim()) {
+                    processLine(buffer);
+                }
+
+                // מסיר div ריק אם נשאר
+                if (!contentDiv.textContent.trim()) {
+                    assistantDiv.remove();
+                }
+
+            } catch (error) {
+                contentDiv.textContent = 'שגיאה בתקשורת עם השרת';
+                console.error('Error:', error);
+            }
+
+            sendBtn.disabled = false;
+            userInput.focus();
+        }
+
+        async function clearChat() {
+            if (!confirm('האם אתה בטוח שברצונך לנקות את השיחה?')) return;
+
+            await fetch('/clear', { method: 'POST' });
+            chatContainer.innerHTML = `
+                <div class="message assistant">
+                    <div class="message-content">
+                        שלום! אני עוזר הרוקח שלך. איך אוכל לעזור לך היום?
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

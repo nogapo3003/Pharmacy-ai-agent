@@ -1,0 +1,190 @@
+{
+  "medications": [
+    {
+      "id": "med_001",
+      "name_he": "אקמול",
+      "name_en": "Acamol",
+      "active_ingredient": "Paracetamol",
+      "dosage": "500mg",
+      "requires_prescription": false,
+      "stock_quantity": 150,
+      "description_he": "משכך כאבים ומוריד חום",
+      "description_en": "Pain reliever and fever reducer",
+      "usage_instructions_he": "1-2 טבליות כל 4-6 שעות, לא יותר מ-8 טבליות ביום",
+      "usage_instructions_en": "1-2 tablets every 4-6 hours, maximum 8 tablets per day",
+      "symptoms": ["כאב ראש", "חום", "כאבי שרירים", "headache", "fever", "muscle pain"]
+    },
+    {
+      "id": "med_002",
+      "name_he": "נורופן",
+      "name_en": "Nurofen",
+      "active_ingredient": "Ibuprofen",
+      "dosage": "400mg",
+      "requires_prescription": false,
+      "stock_quantity": 80,
+      "description_he": "תרופה אנטי דלקתית, משכך כאבים ומוריד חום",
+      "description_en": "Anti-inflammatory, pain reliever and fever reducer",
+      "usage_instructions_he": "1 טבליה כל 6-8 שעות עם אוכל, לא יותר מ-3 טבליות ביום",
+      "usage_instructions_en": "1 tablet every 6-8 hours with food, maximum 3 tablets per day",
+      "symptoms": ["כאב ראש", "חום", "דלקת", "כאבי שיניים", "headache", "fever", "inflammation", "toothache"]
+    },
+    {
+      "id": "med_003",
+      "name_he": "אמוקסיצילין",
+      "name_en": "Amoxicillin",
+      "active_ingredient": "Amoxicillin",
+      "dosage": "500mg",
+      "requires_prescription": true,
+      "stock_quantity": 45,
+      "description_he": "אנטיביוטיקה לטיפול בזיהומים חיידקיים",
+      "description_en": "Antibiotic for bacterial infections",
+      "usage_instructions_he": "1 כמוסה 3 פעמים ביום למשך 7-10 ימים",
+      "usage_instructions_en": "1 capsule 3 times daily for 7-10 days",
+      "symptoms": ["זיהום", "דלקת גרון", "infection", "throat infection"]
+    },
+    {
+      "id": "med_004",
+      "name_he": "גלוקופאז'",
+      "name_en": "Glucophage",
+      "active_ingredient": "Metformin",
+      "dosage": "850mg",
+      "requires_prescription": true,
+      "stock_quantity": 30,
+      "description_he": "תרופה לאיזון רמת הסוכר בדם לחולי סוכרת סוג 2",
+      "description_en": "Medication to control blood sugar levels in type 2 diabetes",
+      "usage_instructions_he": "1 טבליה פעמיים ביום עם הארוחות",
+      "usage_instructions_en": "1 tablet twice daily with meals",
+      "symptoms": ["סוכרת", "diabetes"]
+    },
+    {
+      "id": "med_005",
+      "name_he": "ויטמין D3",
+      "name_en": "Vitamin D3",
+      "active_ingredient": "Cholecalciferol",
+      "dosage": "1000 IU",
+      "requires_prescription": false,
+      "stock_quantity": 200,
+      "description_he": "תוסף תזונה לחיזוק העצמות ומערכת החיסון",
+      "description_en": "Dietary supplement for bone health and immune system",
+      "usage_instructions_he": "1 טבליה ביום עם ארוחה",
+      "usage_instructions_en": "1 tablet daily with a meal",
+      "symptoms": ["חוסר ויטמין D", "חולשה", "vitamin D deficiency", "weakness"]
+    }
+  ],
+  "users": [
+    {
+      "id": "user_001",
+      "name": "דני כהן",
+      "phone": "050-1234567",
+      "prescriptions": [
+        {
+          "prescription_id": "rx_001",
+          "medication_id": "med_004",
+          "issued_date": "2024-11-15",
+          "expiry_date": "2025-05-15",
+          "doctor_name": "ד״ר שרה לוי",
+          "refills_remaining": 3
+        }
+      ]
+    },
+    {
+      "id": "user_002",
+      "name": "מיכל אברהם",
+      "phone": "052-2345678",
+      "prescriptions": [
+        {
+          "prescription_id": "rx_002",
+          "medication_id": "med_003",
+          "issued_date": "2024-12-20",
+          "expiry_date": "2025-01-20",
+          "doctor_name": "ד״ר יוסף מזרחי",
+          "refills_remaining": 0
+        }
+      ]
+    },
+    {
+      "id": "user_003",
+      "name": "יוסי לוי",
+      "phone": "053-3456789",
+      "prescriptions": []
+    },
+    {
+      "id": "user_004",
+      "name": "רונית גולן",
+      "phone": "054-4567890",
+      "prescriptions": [
+        {
+          "prescription_id": "rx_003",
+          "medication_id": "med_004",
+          "issued_date": "2024-10-01",
+          "expiry_date": "2025-04-01",
+          "doctor_name": "ד״ר דוד שמעון",
+          "refills_remaining": 5
+        }
+      ]
+    },
+    {
+      "id": "user_005",
+      "name": "עמית בן דוד",
+      "phone": "055-5678901",
+      "prescriptions": []
+    },
+    {
+      "id": "user_006",
+      "name": "שירה מור",
+      "phone": "050-6789012",
+      "prescriptions": [
+        {
+          "prescription_id": "rx_004",
+          "medication_id": "med_003",
+          "issued_date": "2024-12-01",
+          "expiry_date": "2024-12-31",
+          "doctor_name": "ד״ר רחל כהן",
+          "refills_remaining": 1
+        }
+      ]
+    },
+    {
+      "id": "user_007",
+      "name": "אורי פרץ",
+      "phone": "052-7890123",
+      "prescriptions": []
+    },
+    {
+      "id": "user_008",
+      "name": "נועה שפירא",
+      "phone": "053-8901234",
+      "prescriptions": [
+        {
+          "prescription_id": "rx_005",
+          "medication_id": "med_004",
+          "issued_date": "2024-09-15",
+          "expiry_date": "2025-03-15",
+          "doctor_name": "ד״ר משה ברק",
+          "refills_remaining": 2
+        }
+      ]
+    },
+    {
+      "id": "user_009",
+      "name": "תומר אלון",
+      "phone": "054-9012345",
+      "prescriptions": []
+    },
+    {
+      "id": "user_010",
+      "name": "ליאת רוזן",
+      "phone": "055-0123456",
+      "prescriptions": [
+        {
+          "prescription_id": "rx_006",
+          "medication_id": "med_003",
+          "issued_date": "2024-11-20",
+          "expiry_date": "2025-02-20",
+          "doctor_name": "ד״ר אילן וייס",
+          "refills_remaining": 2
+        }
+      ]
+    }
+  ]
+}
