@@ -1,26 +1,26 @@
 from typing import Dict, List
 from app.database import PharmacyDatabase
 
-# יצירת instance של מסד הנתונים
+# Create database instance
 db = PharmacyDatabase()
 
 
 def get_medication_by_name(name: str) -> Dict:
     """
-    כלי לחיפוש תרופה לפי שם
+    Tool for searching medication by name
 
     Args:
-        name: שם התרופה בעברית או אנגלית
+        name: Medication name in Hebrew or English
 
     Returns:
-        מידע מלא על התרופה
+        Complete medication information
     """
     medication = db.get_medication_by_name(name)
 
     if not medication:
         return {
             "success": False,
-            "message": f"לא נמצאה תרופה בשם '{name}'"
+            "message": f"Medication '{name}' not found"
         }
 
     return {
@@ -41,46 +41,46 @@ def get_medication_by_name(name: str) -> Dict:
 
 def check_stock(medication_id: str) -> Dict:
     """
-    כלי לבדיקת זמינות במלאי
+    Tool for checking stock availability
 
     Args:
-        medication_id: מזהה התרופה
+        medication_id: Medication ID
 
     Returns:
-        מידע על זמינות במלאי
+        Stock availability information
     """
     return db.check_stock(medication_id)
 
 
 def check_prescription_required(medication_id: str) -> Dict:
     """
-    כלי לבדיקה אם תרופה דורשת מרשם
+    Tool for checking if medication requires prescription
 
     Args:
-        medication_id: מזהה התרופה
+        medication_id: Medication ID
 
     Returns:
-        האם התרופה דורשת מרשם
+        Whether medication requires prescription
     """
     return db.check_prescription_required(medication_id)
 
 
 def search_medications_by_symptom(symptom: str) -> Dict:
     """
-    כלי לחיפוש תרופות לפי תסמין
+    Tool for searching medications by symptom
 
     Args:
-        symptom: התסמין (כאב ראש, חום וכו')
+        symptom: Symptom (headache, fever, etc.)
 
     Returns:
-        רשימת תרופות מתאימות
+        List of matching medications
     """
     medications = db.search_medications_by_symptom(symptom)
 
     if not medications:
         return {
             "success": False,
-            "message": f"לא נמצאו תרופות לתסמין '{symptom}'"
+            "message": f"No medications found for symptom '{symptom}'"
         }
 
     return {
@@ -92,20 +92,20 @@ def search_medications_by_symptom(symptom: str) -> Dict:
 
 def get_user_prescriptions(phone: str) -> Dict:
     """
-    כלי לקבלת מרשמים של משתמש לפי מספר טלפון
+    Tool for getting user prescriptions by phone number
 
     Args:
-        phone: מספר טלפון של המשתמש
+        phone: User's phone number
 
     Returns:
-        רשימת מרשמים של המשתמש
+        User's prescription list
     """
     user = db.get_user_by_phone(phone)
 
     if not user:
         return {
             "success": False,
-            "message": "משתמש לא נמצא במערכת"
+            "message": "User not found in system"
         }
 
     prescriptions_data = db.get_user_prescriptions(user['id'])
@@ -117,20 +117,20 @@ def get_user_prescriptions(phone: str) -> Dict:
     }
 
 
-# הגדרת הכלים עבור OpenAI
-# כל כלי מוגדר עם שם, תיאור, ופרמטרים
+# Tool definitions for OpenAI
+# Each tool is defined with name, description, and parameters
 TOOLS_DEFINITIONS = [
     {
         "type": "function",
         "function": {
             "name": "get_medication_by_name",
-            "description": "חיפוש תרופה לפי שם בעברית או אנגלית. השתמש בכלי הזה כאשר הלקוח שואל על תרופה ספציפית.",
+            "description": "Search for medication by name in Hebrew or English. Use this tool when customer asks about a specific medication.",
             "parameters": {
                 "type": "object",
                 "properties": {
                     "name": {
                         "type": "string",
-                        "description": "שם התרופה בעברית או אנגלית"
+                        "description": "Medication name in Hebrew or English"
                     }
                 },
                 "required": ["name"]
@@ -141,13 +141,13 @@ TOOLS_DEFINITIONS = [
         "type": "function",
         "function": {
             "name": "check_stock",
-            "description": "בדיקת זמינות תרופה במלאי. השתמש בכלי הזה אחרי שמצאת תרופה וצריך לבדוק אם יש אותה במלאי.",
+            "description": "Check medication availability in stock. Use this tool after finding a medication and need to check if it's in stock.",
             "parameters": {
                 "type": "object",
                 "properties": {
                     "medication_id": {
                         "type": "string",
-                        "description": "מזהה התרופה (למשל: med_001)"
+                        "description": "Medication ID (e.g., med_001)"
                     }
                 },
                 "required": ["medication_id"]
@@ -158,13 +158,13 @@ TOOLS_DEFINITIONS = [
         "type": "function",
         "function": {
             "name": "check_prescription_required",
-            "description": "בדיקה האם תרופה דורשת מרשם רופא. השתמש בכלי הזה כשצריך לדעת אם הלקוח צריך מרשם.",
+            "description": "Check if medication requires a prescription. Use this tool when you need to know if customer needs a prescription.",
             "parameters": {
                 "type": "object",
                 "properties": {
                     "medication_id": {
                         "type": "string",
-                        "description": "מזהה התרופה (למשל: med_001)"
+                        "description": "Medication ID (e.g., med_001)"
                     }
                 },
                 "required": ["medication_id"]
@@ -175,13 +175,13 @@ TOOLS_DEFINITIONS = [
         "type": "function",
         "function": {
             "name": "search_medications_by_symptom",
-            "description": "חיפוש תרופות מתאימות לתסמין. השתמש בכלי הזה כשהלקוח מתאר תסמין ולא יודע איזו תרופה הוא צריך.",
+            "description": "Search for medications suitable for a symptom. Use this tool when customer describes a symptom and doesn't know which medication they need.",
             "parameters": {
                 "type": "object",
                 "properties": {
                     "symptom": {
                         "type": "string",
-                        "description": "התסמין (למשל: כאב ראש, חום, דלקת)"
+                        "description": "Symptom (e.g., headache, fever, inflammation)"
                     }
                 },
                 "required": ["symptom"]
@@ -192,13 +192,13 @@ TOOLS_DEFINITIONS = [
         "type": "function",
         "function": {
             "name": "get_user_prescriptions",
-            "description": "קבלת רשימת מרשמים של לקוח לפי מספר טלפון. השתמש בכלי הזה כשלקוח רוצה לדעת מה המרשמים שלו.",
+            "description": "Get customer's prescription list by phone number. Use this tool when customer wants to know their prescriptions.",
             "parameters": {
                 "type": "object",
                 "properties": {
                     "phone": {
                         "type": "string",
-                        "description": "מספר טלפון של הלקוח"
+                        "description": "Customer's phone number"
                     }
                 },
                 "required": ["phone"]
@@ -207,7 +207,7 @@ TOOLS_DEFINITIONS = [
     }
 ]
 
-# מילון שמקשר בין שמות הכלים לפונקציות בפועל
+# Dictionary mapping tool names to actual functions
 TOOLS_MAP = {
     "get_medication_by_name": get_medication_by_name,
     "check_stock": check_stock,
